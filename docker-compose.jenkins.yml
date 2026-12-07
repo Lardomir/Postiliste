@@ -1,0 +1,18 @@
+name: postiliste-jenkins
+
+services:
+  jenkins:
+    build:
+      context: docker/jenkins
+    image: postiliste-jenkins:local
+    ports:
+      - "127.0.0.1:${JENKINS_PORT:-8080}:8080"
+    group_add:
+      - "${DOCKER_GID:-0}"
+    volumes:
+      - "jenkins_home:/var/jenkins_home"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:
