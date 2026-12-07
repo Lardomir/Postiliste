@@ -1,66 +1,69 @@
-const express = require("express");
-const nunjucks = require("nunjucks");
-const sqlite_pkg = require("sqlite3");
-const { encodeHTML } = require("./library.js");
+const { createApp } = require("./app");
+const { openDatabase, seedAdmin } = require("./db");
 
-// Express-JS App konfigurieren:
-const app = express();
-const port = 3000;
-
-// Instanz des SQLite-DB-Treibers initialisieren:
-const sqlite3 = sqlite_pkg.verbose();
-
-// Wir konfigurieren die DB-Connection zur Demo-DB "chinook":
-const db = new sqlite3.Database("./chinook.db");
-
-// Wir loggen alle SQL-Statements:
-db.on("trace", (sql) => {
-  console.log(`DEBUG SQL: ${sql}`);
-});
-
-// Template-Engine (Nunjucks) konfigurieren:
-// Doku siehe https://mozilla.github.io/nunjucks/api.html#configure
-nunjucks.configure("views", {
-  express: app,
-  autoescape: true,
-  noCache: true,
-});
-
-// Wo sind unsere Nunjucks-HTML-Templates?
-app.set("view engine", "njk");
-app.set("views", "./views");
-
-// Unsere Default-Route ('/' -> Index-Seite)
-app.get("/", (req, res) => {
-  // Wir laden ein paar Beispieldaten aus unserer Beispiel-DB:
-  const stm = db.all(
-    "SELECT * FROM artists WHERE Name LIKE ? order by Random()",
-    ["A%"],
-    (err, rows) => {
-      // wir rendern das Nunjucks-Template 'hello.html':
-      res.render("hello.html", {
-        today: new Date(),
-        err: err,
-        rows: rows,
-      });
-    }
-  );
-});
-
-// Eine weitere Beispiel-Route: '/json-demo'
-app.get("/json-demo", (req, res) => {
-  // Wir laden ein paar Beispieldaten aus unserer Beispiel-DB:
-  const stm = db.all("SELECT * FROM artists LIMIT 10", (err, rows) => {
-    // wir liefern eine JSON-Antwort:
-    res.json({
-      today: new Date(),
-      rows: rows,
-    });
+async function start() {
+  try {
+    process.loadEnvFile();
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+  const sessionSecret = process.env.SESSION_SECRET;
+  if (!sessionSecret || sessionSecret.length < 32)
+    throw Error("SESSION_SECRET muss mindestens 32 Zeichen enthalten.");
+  const db = await openDatabase({
+    sqlitePath: process.env.SQLITE_PATH,
+    databaseUrl: process.env.DATABASE_URL,
   });
-});
-
-// ... und schlussendlich wird der App-Server hochgefahren:
-app.listen(port, () => {
-  console.log(`Encode HTML: ${encodeHTML(["<script>alert('fooo')</script>"])}`);
-  console.log(`Example app listening at http://localhost:${port}`);
+  try {
+    if (db.appliedMigrations?.length)
+      console.log(
+        "Datenbankmigrationen angewendet:",
+        db.appliedMigrations.join(", "),
+      );
+    await seedAdmin(db, {
+      username: process.env.ADMIN_USERNAME,
+      password: process.env.ADMIN_PASSWORD,
+    });
+    let mailer;
+    if (process.env.SMTP_HOST) {
+      const transport = require("nodemailer").createTransport({
+        host: process.env.SMTP_HOST,
+        port: Number(process.env.SMTP_PORT || 25),
+        connectionTimeout: 5000,
+        greetingTimeout: 5000,
+        socketTimeout: 5000,
+      });
+      mailer = (message) =>
+        transport.sendMail({
+          from: process.env.SMTP_FROM || "postiliste@example.invalid",
+          ...message,
+        });
+    }
+    const app = createApp({
+      db,
+      sessionSecret,
+      mailer,
+      secureCookies: process.env.COOKIE_SECURE === "true",
+    });
+    const server = app.listen(Number(process.env.PORT || 3000), "0.0.0.0", () =>
+      console.log("Poschtilischte läuft auf Port", server.address().port),
+    );
+    server.once("error", (error) => {
+      console.error(error);
+      process.exitCode = 1;
+      void db.close();
+    });
+    function shutdown() {
+      server.close(() => void db.close());
+    }
+    process.once("SIGTERM", shutdown);
+    process.once("SIGINT", shutdown);
+  } catch (error) {
+    await db.close();
+    throw error;
+  }
+}
+start().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
 });
