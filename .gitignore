@@ -1,3 +1,12 @@
-/node_modules/
+node_modules/
+coverage/
 .DS_Store
-
+.env
+.env.*
+!.env.example
+data/
+*.sqlite
+*.sqlite-*
+*.tar
+*.tar.gz
+*.zip
