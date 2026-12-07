@@ -28,7 +28,7 @@ Ohne Docker: zuerst npm run dev-setup -- --no-docker, dann npm start. Ohne DATAB
 | npm run check | Lint, Format und Tests gemeinsam prüfen. Vor dem PR. |
 | npm run dev-setup -- --dry-run --with-jenkins | Setup-Befehle anzeigen. Ohne --dry-run führt das Skript sie aus. |
 
-VS Code: die vorgeschlagenen ESLint- und Prettier-Erweiterungen installieren. Husky ist nach npm ci aktiv. Der Pre-Commit-Hook stoppt einen Commit, wenn Linting oder die Formatprüfung fehlschlägt.
+VS Code: die vorgeschlagenen ESLint- und Prettier-Erweiterungen installieren. Husky ist nach npm ci aktiv. Der Pre-Commit-Hook stoppt einen Commit, wenn Linting, Formatprüfung oder Tests fehlschlagen.
 
 ## 2. Test und Bedienung
 

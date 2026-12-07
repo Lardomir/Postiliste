@@ -254,6 +254,38 @@ describe.each(variants)("shopping-list HTTP forms with real %s", (variant) => {
     const anonymous = await request(listPath, undefined, new Map());
     await expectRedirect(anonymous, "/login");
 
+    const updatedTitle = title + " (edited)";
+    await expectRedirect(
+      await request(listPath + "/edit", {
+        _csrf: csrf,
+        title: updatedTitle,
+        dueDate: "2030-01-11",
+        responsibleId: String(shopper.id),
+        members: String(outsider.id),
+      }),
+      listPath,
+    );
+    expect(
+      await db.get(
+        "SELECT title, due_date, responsible_id FROM lists WHERE id=?",
+        [list.id],
+      ),
+    ).toMatchObject({
+      title: updatedTitle,
+      due_date: "2030-01-11",
+      responsible_id: shopper.id,
+    });
+    const newlyAssigned = await request(listPath, undefined, outsiderCookies);
+    expect(newlyAssigned.status).toBe(200);
+    expect(await newlyAssigned.text()).toContain(updatedTitle);
+    await expectRedirect(
+      await request(listPath + "/toggle", { _csrf: csrf }),
+      "/",
+    );
+    expect(
+      await db.get("SELECT done FROM lists WHERE id=?", [list.id]),
+    ).toEqual({ done: 1 });
+
     const shopperDetail = await request(listPath, undefined, shopperCookies);
     expect(shopperDetail.status).toBe(200);
     const detailHtml = await shopperDetail.text();
