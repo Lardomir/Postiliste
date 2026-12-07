@@ -1,21 +1,39 @@
 {
-  "name": "m324-projektarbeit",
+  "name": "postiliste",
   "version": "0.0.2",
   "description": "ICT Modul M324 - DevOps-Prozesse - Webapp-Projektarbeit",
   "main": "server.js",
   "scripts": {
-    "serve": "nodemon server.js",
-    "test": "jest tests/"
+    "start": "node --env-file-if-exists=.env server.js",
+    "serve": "nodemon --exec \"node --env-file-if-exists=.env\" server.js",
+    "test": "jest tests/ --runInBand",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{js,cjs,mjs,json,yml,yaml,css}\"",
+    "format:check": "prettier --check \"**/*.{js,cjs,mjs,json,yml,yaml,css}\"",
+    "check": "npm run lint && npm run format:check && npm test",
+    "prepare": "node --input-type=module -e \"if (process.env.HUSKY !== '0' && process.env.NODE_ENV !== 'production') { const { default: husky } = await import('husky'); husky(); }\"",
+    "dev-setup": "node scripts/dev-setup.js"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
     "express": "^5.2.1",
+    "nodemailer": "^10.6.4",
     "nunjucks": "^3.2.4",
+    "pg": "^8.23.1",
     "sqlite3": "^6.0.1"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
     "jest": "^30.4.2",
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "prettier": "^3.10.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24 <25"
   }
 }
