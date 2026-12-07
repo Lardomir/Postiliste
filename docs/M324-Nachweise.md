@@ -27,6 +27,23 @@ Das Raster verlangt alle Junior-Kriterien. Für Note 6 werden 55 von 58 Punkten 
 ## Geprüfte Ausführung
 
 - Ausgehend von main: Node.js 24, npm ci, 2 Starter-Tests erfolgreich; / und /json-demo geprüft. Nur Chinook-Demo, nicht die Einkaufslisten-App.
-- Review-Implementierung: 18 Jest-Tests in 2 Suites mit SQLite. Mit zusätzlicher isolierter PostgreSQL-18.1-Instanz: 22 Tests in 2 Suites. Darin: Rechte, Benutzer/Liste/Artikel, Benachrichtigungsaufruf und Update einer bestehenden Datenbank ohne Datenverlust.
+- Review-Implementierung: 24 Jest-Tests in 2 Suites mit SQLite. Mit zusätzlicher isolierter PostgreSQL-18.1-Instanz: 28 Tests in 2 Suites. Darin: Rechte, Benutzer/Liste/Artikel, Benachrichtigungsaufruf und Update einer bestehenden Datenbank ohne Datenverlust.
 - Echter Husky-Hook im isolierten Git-Repo: absichtlich ungültiger Testcode wurde abgewiesen, korrigierter Testcode wurde akzeptiert. Kein Nachweis einer persönlichen Live-Demo.
 - Compose v2.40.3 akzeptierte beide Compose-Dateien mit config --quiet. Ohne Docker-Daemon wurden weder Image-Start noch Jenkins-Lauf noch TAR-Abgabe als erledigt gewertet.
+
+## Kompakte Prüfausgabe
+
+```text
+npm run check (SQLite)
+ESLint: erfolgreich; Prettier: alle Dateien entsprechen dem Code-Stil
+Test Suites: 2 passed, 2 total
+Tests:       24 passed, 24 total
+
+npm test mit separater PostgreSQL 18.1-Instanz
+Test Suites: 2 passed, 2 total
+Tests:       28 passed, 28 total
+```
+
+Zusätzlich wurde in einem getrennten Übungs-Repo ein echter Git-Konflikt in quickstart.txt ausgelöst: Status `UU`, beide Änderungen übernommen und per Merge-Commit mit zwei Eltern gespeichert. Das ist ein nachspielbares Übungsbeispiel, kein Team-Review oder persönlicher Leistungsnachweis.
+
+Die separate GitHub-Actions-Workflow-Datei ist für einen Docker- und TAR-Nachweis vorbereitet. Erst eine grüne Ausführung bzw. ein abrufbares Artefakt gilt als Nachweis. Jenkins muss separat laufen.
