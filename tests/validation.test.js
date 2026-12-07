@@ -1,4 +1,4 @@
-const { validateTitle } = require("../validation.js");
+const { bounded, validateTitle } = require("../validation.js");
 
 describe("validateTitle", () => {
   test.each([
@@ -26,4 +26,19 @@ describe("validateTitle", () => {
   )("rejects %p", (input) => {
     expect(() => validateTitle(input)).toThrow();
   });
+});
+
+describe("shopping item fields", () => {
+  test.each([
+    [undefined, ""],
+    ["   ", ""],
+    ["2 l", "2 l"],
+  ])("accepts optional quantity %p", (input, expected) =>
+    expect(bounded(input, "Menge", 50, false)).toBe(expected),
+  );
+
+  test.each(["", 7, "x".repeat(101)])(
+    "rejects invalid product name %p",
+    (input) => expect(() => bounded(input, "Artikelname", 100)).toThrow(),
+  );
 });
