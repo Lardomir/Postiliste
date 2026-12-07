@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poschtilischte</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="/">Poschtilischte</a>
+  {% if user %}
+  <nav aria-label="Hauptnavigation">
+    <span>{{ user.username }}</span>
+    {% if user.role == 'admin' %}<a href="/users">Benutzer verwalten</a>{% endif %}
+    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="{{ csrf }}"><button>Abmelden</button></form>
+  </nav>
+  {% endif %}
+</header>
+<main>
+{% if message %}<p class="warning" role="alert">{{ message }}</p>{% endif %}
+{% if page == 'login' %}
+  <h1>Einloggen</h1>
+  <form class="stack card" method="post" action="/login">
+    <label>Benutzername <input name="username" autocomplete="username" required></label>
+    <label>Passwort <input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary">Einloggen</button>
+  </form>
+{% elif page == 'overview' %}
+  <h1>Einkaufslisten</h1>
+  <p><a class="button primary" href="/lists/new">+ Neue Liste</a></p>
+  {% if not lists.length %}<p>Noch keine Einkaufslisten.</p>{% endif %}
+  <ul class="cards">
+  {% for entry in lists %}
+    <li class="card row">
+      <div><a class="list-title" href="/lists/{{ entry.id }}">{{ entry.title }}</a>
+      <p class="meta">{{ entry.responsible }} • erstellt {{ entry.created_at | truncate(10, true, '') }}{% if entry.due_date %} • fällig {{ entry.due_date }}{% endif %}</p></div>
+      <form method="post" action="/lists/{{ entry.id }}/toggle"><input type="hidden" name="_csrf" value="{{ csrf }}">
+      <button aria-pressed="{% if entry.done %}true{% else %}false{% endif %}">{% if entry.done %}✓ Erledigt{% else %}Offen{% endif %}</button></form>
+    </li>
+  {% endfor %}
+  </ul>
+{% elif page == 'new' or page == 'detail' %}
+  <p><a href="/">← Einkaufslisten</a></p>
+  <h1>{% if list %}{{ list.title }}{% else %}Neue Einkaufsliste{% endif %}</h1>
+  {% if list %}
+    <h2>Artikel</h2>
+    {% if not items.length %}<p>Noch keine Artikel.</p>{% endif %}
+    <ul class="cards">
+      {% for item in items %}
+      <li class="card row">
+        <form method="post" action="/lists/{{ list.id }}/items/{{ item.id }}/toggle">
+          <input type="hidden" name="_csrf" value="{{ csrf }}">
+          <button class="item-check" aria-pressed="{% if item.purchased %}true{% else %}false{% endif %}">
+            {% if item.purchased %}✓{% else %}○{% endif %} {{ item.name }}{% if item.quantity %} · {{ item.quantity }}{% endif %}
+          </button>
+        </form>
+        <form method="post" action="/lists/{{ list.id }}/items/{{ item.id }}/delete">
+          <input type="hidden" name="_csrf" value="{{ csrf }}"><button class="danger" aria-label="{{ item.name }} löschen">Löschen</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    <form class="stack card" method="post" action="/lists/{{ list.id }}/items">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label>Artikelname <input name="name" maxlength="100" required></label>
+      <label>Menge <input name="quantity" maxlength="50" placeholder="z.B. 500 g"></label>
+      <button class="primary">+ Artikel hinzufügen</button>
+    </form>
+    <h2>Listeneinstellungen</h2>
+  {% endif %}
+  <form class="stack card" method="post" action="{% if list %}/lists/{{ list.id }}/edit{% else %}/lists{% endif %}">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <label>Titel <input name="title" maxlength="100" required value="{{ list.title }}"></label>
+    <label>Fällig am (optional) <input name="dueDate" type="date" value="{{ list.due_date }}"></label>
+    <label>Verantwortlich
+      <select name="responsibleId" required>
+        {% for person in users %}<option value="{{ person.id }}"{% if (list and person.id == list.responsible_id) or (not list and person.id == user.id) %} selected{% endif %}>{{ person.username }}</option>{% endfor %}
+      </select>
+    </label>
+    <fieldset><legend>Zusätzliche Personen mit Zugriff</legend>
+      {% for person in users %}<label class="check"><input type="checkbox" name="members" value="{{ person.id }}"{% if memberIds and person.id in memberIds %} checked{% endif %}>{{ person.username }}</label>{% endfor %}
+    </fieldset>
+    <button class="primary">{% if list %}Änderungen speichern{% else %}Liste erstellen{% endif %}</button>
+  </form>
+  {% if list %}<details class="delete"><summary>Liste löschen</summary><form method="post" action="/lists/{{ list.id }}/delete"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="danger">Liste und alle Artikel löschen</button></form></details>{% endif %}
+{% elif page == 'users' %}
+  <p><a href="/">← Einkaufslisten</a></p>
+  <h1>Benutzer verwalten</h1>
+  {% macro userForm(person, csrf) %}
+  <form class="stack" method="post" action="{% if person %}/users/{{ person.id }}/edit{% else %}/users{% endif %}">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <label>Benutzername <input name="username" value="{{ person.username }}" maxlength="64" required></label>
+    <label>E-Mail <input name="email" type="email" value="{{ person.email }}" maxlength="254"></label>
+    <label>Rolle <select name="role"><option value="user">Benutzer</option><option value="admin"{% if person.role == 'admin' %} selected{% endif %}>Admin</option></select></label>
+    <label>Passwort {% if person %}(leer = unverändert){% endif %}<input name="password" type="password" minlength="12" maxlength="256" autocomplete="new-password"{% if not person %} required{% endif %}></label>
+    <button class="primary">Speichern</button>
+  </form>
+  {% endmacro %}
+  <h2>Neu</h2>
+  <div class="card">{{ userForm(null, csrf) }}</div>
+  <h2>Vorhandene Benutzer</h2>
+  {% for person in users %}
+  <details class="card">
+    <summary>{{ person.username }} · {{ person.role }}</summary>
+    <p class="meta">Erstellt: {{ person.created_at | truncate(10, true, '') }} · Letzter Login: {% if person.last_login %}{{ person.last_login | truncate(10, true, '') }}{% else %}noch nie{% endif %}</p>
+    {{ userForm(person, csrf) }}
+    {% if person.id != user.id %}<form class="delete" method="post" action="/users/{{ person.id }}/delete"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="danger">Benutzer löschen</button></form>{% endif %}
+  </details>
+  {% endfor %}
+{% else %}
+  <h1>Das hat nicht geklappt</h1>
+  <p><a href="/">Zurück zur Übersicht</a></p>
+{% endif %}
+</main>
+</body>
+</html>

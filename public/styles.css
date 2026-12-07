@@ -1,0 +1,150 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #102822;
+  background: #f3f5ef;
+  line-height: 1.45;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+header {
+  background: #173b31;
+  color: white;
+  padding: 0.8rem max(1rem, calc((100vw - 46rem) / 2));
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+header a {
+  color: white;
+}
+.brand {
+  font-size: 1.45rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+nav,
+.row {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+main {
+  width: min(46rem, calc(100% - 2rem));
+  margin: 1.3rem auto 3rem;
+}
+a {
+  color: #0c5742;
+}
+button,
+.button {
+  font: inherit;
+  min-height: 44px;
+  border: solid 1px #a4b9ad;
+  border-radius: 0.55rem;
+  padding: 0.55rem 0.8rem;
+  background: #fff;
+  color: #102822;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #b35e11;
+  outline-offset: 2px;
+}
+.primary {
+  background: #135942;
+  color: white;
+  border-color: #135942;
+  justify-content: center;
+}
+.danger,
+.warning {
+  color: #8b2721;
+}
+.warning {
+  border: solid 1px #bd7169;
+  background: #fff4f2;
+  padding: 0.8rem;
+  border-radius: 0.55rem;
+}
+.card {
+  margin: 0.6rem 0;
+  padding: 0.8rem;
+  background: white;
+  border: 1px solid #dae1d8;
+  border-radius: 0.75rem;
+}
+ul.cards {
+  padding: 0;
+  list-style: none;
+}
+.list-title {
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+.meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: #425a51;
+}
+.stack {
+  display: grid;
+  gap: 0.8rem;
+}
+label {
+  display: grid;
+  gap: 0.25rem;
+}
+label.check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 40px;
+}
+input:not([type="checkbox"]):not([type="hidden"]),
+select {
+  font: inherit;
+  min-height: 44px;
+  padding: 0.45rem;
+  border: 1px solid #a4b9ad;
+  border-radius: 0.45rem;
+  width: 100%;
+}
+fieldset {
+  border: 1px solid #a4b9ad;
+  border-radius: 0.45rem;
+}
+button[aria-pressed="true"] {
+  background: #dceee1;
+}
+.item-check[aria-pressed="true"] {
+  text-decoration: line-through;
+}
+.delete {
+  margin-top: 0.9rem;
+}
+summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+}
+@media (max-width: 480px) {
+  nav {
+    justify-content: flex-start;
+  }
+  h1 {
+    font-size: 1.6rem;
+  }
+}
