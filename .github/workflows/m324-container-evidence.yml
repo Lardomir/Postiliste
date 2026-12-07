@@ -1,0 +1,72 @@
+name: M324 container evidence
+
+on:
+  push:
+    branches: [m324/review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_IMAGE: postiliste:review
+      ADMIN_PASSWORD: only-for-the-disposable-ci-run
+      SESSION_SECRET: only-for-the-disposable-ci-run-0123456789
+      POSTGRES_PASSWORD: only-for-the-disposable-ci-run
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build test and production images
+        run: |
+          docker build -f docker/webapp/Dockerfile --target test -t postiliste:test .
+          docker run --rm postiliste:test npm run check
+          docker build -f docker/webapp/Dockerfile --target production -t "$APP_IMAGE" .
+
+      - name: Verify deployment and persistence with PostgreSQL
+        run: |
+          set -euo pipefail
+          docker compose config --quiet
+          docker compose -f docker-compose.jenkins.yml config --quiet
+          docker compose up --no-build -d --wait --wait-timeout 120
+          curl -fsS http://127.0.0.1:3000/health
+          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U postiliste -d postiliste \
+            -c "CREATE TABLE m324_ci_probe (value text); INSERT INTO m324_ci_probe VALUES ('persistent');"
+          docker compose up --no-build -d --force-recreate --wait --wait-timeout 120 app db
+          test "$(docker compose exec -T db psql -At -U postiliste -d postiliste -c 'SELECT value FROM m324_ci_probe')" = persistent
+          test "$(docker compose exec -T db psql -At -U postiliste -d postiliste -c 'SELECT COUNT(*) FROM schema_migrations')" = 2
+          docker compose ps
+          docker compose down -v
+
+      - name: Export, reload, and check the release candidate
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          docker save "$APP_IMAGE" | gzip > artifacts/postiliste-review.tar.gz
+          (cd artifacts && sha256sum postiliste-review.tar.gz > postiliste-review.tar.gz.sha256)
+          docker image rm "$APP_IMAGE"
+          gunzip -c artifacts/postiliste-review.tar.gz | docker load
+          docker run -d --name m324-standalone -p 127.0.0.1:3000:3000 \
+            -e ADMIN_PASSWORD -e SESSION_SECRET -v postiliste_review_data:/app/data "$APP_IMAGE"
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 2 \
+            http://127.0.0.1:3000/health
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: postiliste-review-image
+          path: artifacts/
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Clean up disposable test services
+        if: always()
+        run: |
+          docker compose logs --tail 20 || true
+          docker compose down -v || true
+          docker rm -f m324-standalone || true
+          docker volume rm postiliste_review_data || true
