@@ -33,24 +33,20 @@ app.set("views", "./views");
 // Unsere Default-Route ('/' -> Index-Seite)
 app.get("/", (req, res) => {
   // Wir laden ein paar Beispieldaten aus unserer Beispiel-DB:
-  const stm = db.all(
-    "SELECT * FROM artists WHERE Name LIKE ? order by Random()",
-    ["A%"],
-    (err, rows) => {
-      // wir rendern das Nunjucks-Template 'hello.html':
-      res.render("hello.html", {
-        today: new Date(),
-        err: err,
-        rows: rows,
-      });
-    }
-  );
+  db.all("SELECT * FROM artists WHERE Name LIKE ? order by Random()", ["A%"], (err, rows) => {
+    // wir rendern das Nunjucks-Template 'hello.html':
+    res.render("hello.html", {
+      today: new Date(),
+      err: err,
+      rows: rows,
+    });
+  });
 });
 
 // Eine weitere Beispiel-Route: '/json-demo'
 app.get("/json-demo", (req, res) => {
   // Wir laden ein paar Beispieldaten aus unserer Beispiel-DB:
-  const stm = db.all("SELECT * FROM artists LIMIT 10", (err, rows) => {
+  db.all("SELECT * FROM artists LIMIT 10", (err, rows) => {
     // wir liefern eine JSON-Antwort:
     res.json({
       today: new Date(),
