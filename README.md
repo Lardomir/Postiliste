@@ -72,14 +72,39 @@ Das Quality Gate führt die folgenden Prüfungen aus:
 
 Schlägt eine Prüfung fehl, wird das Quality Gate mit einem Fehler beendet.
 
-## Start
+## Docker-Produktionsumgebung
 
-```shell
-$ npm run serve
+### Voraussetzungen
+
+- Docker Desktop oder Docker Engine
+
+### Docker-Image erstellen
+
+```bash
+docker build -t postiliste:latest -f docker/webapp/Dockerfile .
 ```
 
-## Tests
+### Container starten
 
-```shell
-$ npm run test
+```bash
+docker run -d --name postiliste -p 3000:3000 postiliste:latest
 ```
+
+Die Applikation ist unter http://localhost:3000 erreichbar.
+
+Das Docker-Image enthält den Applikationscode und sämtliche benötigten Produktionsabhängigkeiten. Der Container benötigt keine Bind-Mounts und wird mit dem Benutzer `node` statt `root` ausgeführt.
+
+### Logs anzeigen
+
+```bash
+docker logs postiliste
+```
+
+### Container stoppen und entfernen
+
+```bash
+docker stop postiliste
+docker rm postiliste
+```
+
+Die aktuelle Demo-Datenbank befindet sich im Image. Eine persistente PostgreSQL-Datenbank wird in einem späteren Arbeitsschritt eingerichtet.

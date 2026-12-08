@@ -1,5 +1,18 @@
 FROM node:24-trixie
 
 WORKDIR /app
+
+ENV NODE_ENV=production
+
+COPY package.json package-lock.json ./
+
+RUN npm ci --omit=dev
+
+COPY --chown=node:node server.js library.js chinook.db ./
+COPY --chown=node:node views/ ./views/
+
+USER node
+
 EXPOSE 3000
-CMD npm install && npm run serve
+
+CMD ["node", "server.js"]
