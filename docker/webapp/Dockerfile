@@ -5,6 +5,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY package.json package-lock.json ./
+COPY .husky/install.mjs .husky/install.mjs
 
 RUN npm ci --omit=dev
 
