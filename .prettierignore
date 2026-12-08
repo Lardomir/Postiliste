@@ -1,0 +1,11 @@
+node_modules/
+coverage/
+dist/
+build/
+package-lock.json
+*.db
+*.sqlite
+views/**/*.html
+AGENTS.md
+CLAUDE.md
+.github/modernize/.runtime/
