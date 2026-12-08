@@ -9,3 +9,4 @@ views/**/*.html
 AGENTS.md
 CLAUDE.md
 .github/modernize/.runtime/
+.husky/_/
