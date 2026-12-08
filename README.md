@@ -108,3 +108,29 @@ docker rm postiliste
 ```
 
 Die aktuelle Demo-Datenbank befindet sich im Image. Eine persistente PostgreSQL-Datenbank wird in einem späteren Arbeitsschritt eingerichtet.
+
+## Automatische Qualitätsprüfung mit Husky
+
+Husky wird bei der Einrichtung der Entwicklungsumgebung automatisch installiert:
+
+```bash
+npm run dev:setup
+```
+
+Vor jedem Git-Commit wird durch den Pre-Commit-Hook automatisch das Quality Gate ausgeführt.
+
+Dabei werden folgende Prüfungen durchgeführt:
+
+- ESLint zur Überprüfung der Codequalität
+- Prettier zur Überprüfung der Formatierung
+- Jest zur Ausführung der automatisierten Tests
+
+Schlägt eine dieser Prüfungen fehl, wird der Commit abgebrochen. Die Fehler müssen behoben werden, bevor der Commit erneut ausgeführt werden kann.
+
+Das Quality Gate kann auch manuell ausgeführt werden:
+
+```bash
+npm run quality
+```
+
+In der Produktionsumgebung und in der CI-Umgebung werden keine lokalen Git-Hooks installiert.
