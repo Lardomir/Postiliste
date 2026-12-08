@@ -4,11 +4,14 @@
   "description": "ICT Modul M324 - DevOps-Prozesse - Webapp-Projektarbeit",
   "main": "server.js",
   "scripts": {
+    "start": "node server.js",
     "serve": "nodemon server.js",
     "test": "jest tests/",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "quality": "npm run lint && npm run format:check && npm test",
+    "dev:setup": "npm ci && npm run quality"
   },
   "author": "",
   "license": "ISC",
