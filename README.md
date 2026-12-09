@@ -108,3 +108,50 @@ docker rm postiliste
 ```
 
 Die aktuelle Demo-Datenbank befindet sich im Image. Eine persistente PostgreSQL-Datenbank wird in einem späteren Arbeitsschritt eingerichtet.
+
+## Docker-Compose-Umgebung
+
+Die Entwicklungsumgebung besteht aus drei Docker-Containern:
+
+- Postiliste: Node.js- und Express-Applikation
+- PostgreSQL: Relationale Datenbank
+- smtp4dev: Lokaler SMTP-Server zum Testen von E-Mails
+
+### Umgebung starten
+
+```bash
+docker compose up -d --build --wait
+```
+
+Dabei wird das Applikations-Image erstellt und alle benötigten Container werden gestartet.
+
+### Verfügbare Dienste
+
+| Dienst     | Adresse               |
+| ---------- | --------------------- |
+| Postiliste | http://localhost:3000 |
+| smtp4dev   | http://localhost:8025 |
+| PostgreSQL | db:5432 (intern)      |
+
+### Konfiguration
+
+Die Konfiguration erfolgt über Umgebungsvariablen. Eine Vorlage befindet sich in `.env.example`. Optional kann eine lokale `.env`-Datei erstellt werden, um die Standardwerte zu überschreiben.
+
+Die Standardpasswörter sind ausschliesslich für die lokale Entwicklungsumgebung vorgesehen.
+
+### Status und Logs anzeigen
+
+```bash
+docker compose ps
+docker compose logs -f
+```
+
+### Umgebung stoppen
+
+```bash
+docker compose down
+```
+
+Die Daten von PostgreSQL und smtp4dev werden in persistenten Docker-Volumes gespeichert und bleiben nach dem Stoppen der Umgebung erhalten.
+
+Die Applikation verwendet aktuell noch die SQLite-Demo-Datenbank. Die Anbindung an PostgreSQL und smtp4dev erfolgt in separaten Arbeitsschritten.
