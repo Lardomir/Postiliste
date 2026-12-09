@@ -16,6 +16,14 @@ export default [
     },
   },
   {
+    files: ["**/*.mjs"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: globals.nodeBuiltin,
+    },
+  },
+  {
     files: ["tests/**/*.js"],
     languageOptions: {
       globals: globals.jest,
