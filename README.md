@@ -2,18 +2,20 @@
 
 Autor: [Alexander Schenkel](mailto:alexander.schenkel@bztf.ch), [BZT Frauenfeld](https://www.bztf.ch/)
 
-Diese [ ExpressJS ](https://expressjs.com)-Applikation dient als Starter-Projekt für das ICT-Modul 324, DevOps-Prozesse anwenden.
+Diese [ExpressJS](https://expressjs.com)-Applikation dient als Starter-Projekt für das ICT-Modul 324, DevOps-Prozesse anwenden.
 
-Die Applikation stellt folgendes zur Verfügung:
+Die Applikation stellt Folgendes zur Verfügung:
 
-- eine NodeJS-Applikation mit dem [ExpressJS](https://expressjs.com) Framework
-- eine einfache, kleine Mini-Applikation mit 2 URL-Routen:
-  - '/': die Index-Route
-  - '/json-demo': Eine Route, die JSON-Daten liefert
-- eine Demo-SQLite-Datenbank (die Demo-Datenbank [chinook](https://www.sqlitetutorial.net/sqlite-sample-database/))
-- ein Demo, wie die Demo-SQLite-Datenbank mit ExpressJS und SQLite konnektiert und ausgelesen werden kann
-
-## Setup
+- Eine NodeJS-Applikation mit dem [ExpressJS](https://expressjs.com) Framework
+- Eine einfache Mini-Applikation mit zwei URL-Routen:
+  - `/`: Die Index-Route
+  - `/json-demo`: Eine Route, die JSON-Daten liefert
+- Eine Demo-SQLite-Datenbank ([Chinook](https://www.sqlitetutorial.net/sqlite-sample-database/))
+- Ein Beispiel für die Datenbankanbindung mit ExpressJS und SQLite
+- Wiederverwendbare Backend-Validierung für Einkaufslisten und Produkte
+- Automatisierte Unit-Tests mit Jest
+- Automatisierte Codequalitätsprüfungen mit ESLint, Prettier und Husky
+- Eine containerisierte Produktionsumgebung mit Docker
 
 ## Voraussetzungen
 
@@ -29,7 +31,7 @@ Nach dem Klonen des Repositorys folgenden Befehl ausführen:
 npm run dev:setup
 ```
 
-Dieser Befehl installiert die Abhängigkeiten anhand der package-lock.json und führt alle Qualitätsprüfungen aus.
+Dieser Befehl installiert die Abhängigkeiten anhand der `package-lock.json`, richtet Husky ein und führt alle Qualitätsprüfungen aus.
 
 ## Applikation starten
 
@@ -47,16 +49,17 @@ npm run serve
 
 ## Verfügbare npm-Kommandos
 
-| Kommando               | Beschreibung                                       | Verwendung                  |
-| ---------------------- | -------------------------------------------------- | --------------------------- |
-| `npm start`            | Startet die Applikation.                           | Normaler Betrieb            |
-| `npm run serve`        | Startet die Applikation mit Nodemon.               | Entwicklung                 |
-| `npm test`             | Führt alle Jest-Tests aus.                         | Nach Code-Änderungen        |
-| `npm run lint`         | Prüft den Code mit ESLint.                         | Nach Code-Änderungen        |
-| `npm run format`       | Formatiert den Code mit Prettier.                  | Vor einem Commit            |
-| `npm run format:check` | Prüft die Formatierung.                            | Vor einem Commit            |
-| `npm run quality`      | Führt Linting, Formatierungsprüfung und Tests aus. | Vor einem Commit oder Merge |
-| `npm run dev:setup`    | Installiert Abhängigkeiten und prüft das Projekt.  | Nach dem Klonen             |
+| Kommando                 | Beschreibung                                             | Verwendung                    |
+| ------------------------ | -------------------------------------------------------- | ----------------------------- |
+| `npm start`              | Startet die Applikation.                                 | Normaler Betrieb              |
+| `npm run serve`          | Startet die Applikation mit Nodemon.                     | Entwicklung                   |
+| `npm test`               | Führt alle Jest-Tests aus.                               | Nach Code-Änderungen          |
+| `npm test -- --coverage` | Führt alle Tests aus und erstellt einen Coverage-Report. | Überprüfung der Testabdeckung |
+| `npm run lint`           | Prüft den Code mit ESLint.                               | Nach Code-Änderungen          |
+| `npm run format`         | Formatiert den Code mit Prettier.                        | Vor einem Commit              |
+| `npm run format:check`   | Prüft die Formatierung.                                  | Vor einem Commit              |
+| `npm run quality`        | Führt Linting, Formatierungsprüfung und Tests aus.       | Vor einem Commit oder Merge   |
+| `npm run dev:setup`      | Installiert Abhängigkeiten und prüft das Projekt.        | Nach dem Klonen               |
 
 ## Quality Gate
 
@@ -71,6 +74,188 @@ Das Quality Gate führt die folgenden Prüfungen aus:
 3. Jest-Tests
 
 Schlägt eine Prüfung fehl, wird das Quality Gate mit einem Fehler beendet.
+
+## Linting und Formatierung
+
+### ESLint
+
+ESLint überprüft den Quellcode mittels statischer Codeanalyse auf mögliche Fehler, schlechte Programmierpraktiken und Verstösse gegen definierte Regeln.
+
+Die Konfiguration befindet sich in `eslint.config.mjs`.
+
+```bash
+npm run lint
+```
+
+### Prettier
+
+Prettier sorgt für eine einheitliche Formatierung des Quellcodes.
+
+Die Formatierungsregeln befinden sich in `.prettierrc`. Dateien und Verzeichnisse, die nicht formatiert werden sollen, werden in `.prettierignore` definiert.
+
+Code automatisch formatieren:
+
+```bash
+npm run format
+```
+
+Formatierung überprüfen:
+
+```bash
+npm run format:check
+```
+
+## Automatisierte Tests mit Jest (K5)
+
+Für automatisierte Unit-Tests wird das Node.js-Test-Framework Jest verwendet. Jest ist als Entwicklungsabhängigkeit in der `package.json` definiert.
+
+Die Testdateien befinden sich im Verzeichnis `tests/`.
+
+### Unit-Tests ausführen
+
+```bash
+npm test
+```
+
+Dieser Befehl führt alle Jest-Tests aus und zeigt an, welche Tests erfolgreich waren und welche fehlgeschlagen sind.
+
+Die Tests werden ebenfalls automatisch als Bestandteil des Quality Gates und des Husky Pre-Commit-Hooks ausgeführt.
+
+### Backend-Validierung
+
+Die Datei `validation.js` enthält wiederverwendbare Funktionen zur Validierung von Einkaufslisten und Produkten.
+
+Folgende Funktionen stehen zur Verfügung:
+
+| Funktion                 | Beschreibung                                                  |
+| ------------------------ | ------------------------------------------------------------- |
+| `validateText()`         | Überprüft Datentyp, Pflichtfelder und maximale Zeichenanzahl. |
+| `validateShoppingList()` | Validiert Titel und Beschreibung einer Einkaufsliste.         |
+| `validateProduct()`      | Validiert Name und Beschreibung eines Produkts.               |
+
+Für die Validierung gelten folgende Regeln:
+
+- Titel und Produktnamen sind Pflichtfelder.
+- Titel und Produktnamen dürfen maximal 100 Zeichen enthalten.
+- Beschreibungen sind optional und dürfen maximal 500 Zeichen enthalten.
+- Ungültige Datentypen werden abgelehnt.
+- Leerzeichen am Anfang und Ende einer Eingabe werden entfernt.
+- Ungültige Eingaben führen zu einer verständlichen Fehlermeldung.
+
+Die Validierungsfunktionen können unabhängig von Express und der Datenbank getestet werden. Die Anbindung an die entsprechenden Express-Routen erfolgt im Rahmen der weiteren Backend-Entwicklung.
+
+### Aufbau der Unit-Tests
+
+Die Datei `tests/validation.test.js` enthält die Unit-Tests für die Backend-Validierung.
+
+Dabei besteht folgender Unterschied:
+
+- `validation.js`: Enthält die eigentliche Validierungslogik des Backends.
+- `validation.test.js`: Importiert die Validierungsfunktionen und überprüft deren Verhalten anhand verschiedener Eingabewerte.
+
+Mit Jest wird das tatsächliche Ergebnis einer Funktion mit dem erwarteten Ergebnis verglichen.
+
+### Testarten
+
+#### Konstruktive Tests
+
+Konstruktive Tests überprüfen, ob gültige Eingabewerte korrekt verarbeitet werden.
+
+Beispiele:
+
+- Eine Einkaufsliste mit einem gültigen Titel wird akzeptiert.
+- Ein Produkt mit einem gültigen Namen wird akzeptiert.
+- Eine leere optionale Beschreibung wird akzeptiert.
+
+#### Destruktive Tests
+
+Destruktive Tests überprüfen, ob ungültige Eingabewerte korrekt abgelehnt werden.
+
+Beispiele:
+
+- Eine Einkaufsliste ohne Titel wird abgelehnt.
+- Ein Titel, der nur aus Leerzeichen besteht, wird abgelehnt.
+- Ein leerer Produktname wird abgelehnt.
+- Eine Zahl anstelle eines Titels wird abgelehnt.
+- Ein Titel mit mehr als 100 Zeichen wird abgelehnt.
+
+Ein destruktiver Test ist erfolgreich, wenn der erwartete Fehler tatsächlich auftritt.
+
+#### Eingabewerte-Bereiche und Grenzwerttests
+
+Die Eingabewerte werden in gültige und ungültige Bereiche unterteilt. Grenzwerttests überprüfen insbesondere Werte direkt an den definierten Grenzen.
+
+Für einen Einkaufslistentitel gelten folgende Eingabewerte-Bereiche:
+
+| Zeichenanzahl        | Erwartetes Ergebnis |
+| -------------------- | ------------------- |
+| 0 Zeichen            | Ungültig            |
+| 1 bis 100 Zeichen    | Gültig              |
+| Mehr als 100 Zeichen | Ungültig            |
+
+Die Zeichenanzahl wird nach dem Entfernen von führenden und abschliessenden Leerzeichen überprüft.
+
+Die bestehenden Grenzwerttests überprüfen unter anderem:
+
+- 0 Zeichen: Eingabe wird abgelehnt.
+- 100 Zeichen: Eingabe wird akzeptiert.
+- 101 Zeichen: Eingabe wird abgelehnt.
+
+### Testabdeckung (Code Coverage)
+
+Die Testabdeckung zeigt, welche Teile des Quellcodes durch die automatisierten Tests ausgeführt werden.
+
+```bash
+npm test -- --coverage
+```
+
+Um gezielt die Testabdeckung der Validierungslogik zu überprüfen:
+
+```bash
+npm test -- --coverage --collectCoverageFrom=validation.js
+```
+
+Jest stellt folgende Informationen zur Verfügung:
+
+| Coverage        | Beschreibung                                            |
+| --------------- | ------------------------------------------------------- |
+| Statements      | Anteil der ausgeführten Anweisungen                     |
+| Branches        | Anteil der ausgeführten Entscheidungspfade              |
+| Functions       | Anteil der aufgerufenen Funktionen                      |
+| Lines           | Anteil der ausgeführten Codezeilen                      |
+| Uncovered Lines | Codezeilen, die durch die Tests nicht ausgeführt wurden |
+
+Der Unterschied zwischen `npm test` und `npm test -- --coverage` besteht darin, dass beim zweiten Befehl zusätzlich die Testabdeckung gemessen wird.
+
+Eine hohe Testabdeckung bedeutet nicht automatisch, dass der Quellcode fehlerfrei ist. Entscheidend sind ebenfalls sinnvolle Testfälle und korrekte erwartete Ergebnisse.
+
+### HTML-Coverage-Report
+
+Nach der Ausführung der Tests mit Coverage kann der generierte HTML-Report unter folgendem Pfad im Browser geöffnet werden:
+
+```text
+coverage/lcov-report/index.html
+```
+
+### Integrationstests (geplant)
+
+Im Gegensatz zu Unit-Tests überprüfen Integrationstests das Zusammenspiel mehrerer Komponenten der Applikation.
+
+Für die Einkaufslisten-Applikation ist ein Integrationstest mit einer echten Test-Datenbank vorgesehen.
+
+Dabei soll folgender Ablauf überprüft werden:
+
+1. Formulardaten werden mittels HTTP-Anfrage an das Express-Backend gesendet.
+2. Das Backend validiert die Eingabedaten.
+3. Die Daten werden in einer echten Test-Datenbank gespeichert.
+4. Der Integrationstest überprüft die gespeicherten Daten direkt in der Datenbank.
+5. Die erzeugten Testdaten werden nach dem Test entfernt.
+
+Der Datenbankzugriff wird dabei nicht gemockt.
+
+Eine separate Test-Datenbank stellt sicher, dass produktive Daten nicht durch automatisierte Tests verändert werden.
+
+Das konkrete Vorgehen zur Einrichtung, Initialisierung und Bereinigung der Test-Datenbank wird nach der Implementierung der Integrationstests in diesem Abschnitt dokumentiert.
 
 ## Docker-Produktionsumgebung
 
@@ -164,7 +349,7 @@ Husky wird bei der Einrichtung der Entwicklungsumgebung automatisch installiert:
 npm run dev:setup
 ```
 
-Vor jedem Git-Commit wird durch den Pre-Commit-Hook automatisch das Quality Gate ausgeführt.
+Vor jedem normalen Git-Commit wird durch den Pre-Commit-Hook automatisch das Quality Gate ausgeführt.
 
 Dabei werden folgende Prüfungen durchgeführt:
 
@@ -181,3 +366,15 @@ npm run quality
 ```
 
 In der Produktionsumgebung und in der CI-Umgebung werden keine lokalen Git-Hooks installiert.
+
+### Funktionsweise des Pre-Commit-Hooks
+
+Der Pre-Commit-Hook befindet sich in `.husky/pre-commit` und führt folgenden Befehl aus:
+
+```bash
+npm run quality
+```
+
+Sind alle Prüfungen erfolgreich, wird der Commit erstellt. Schlägt eine Prüfung fehl, wird die Erstellung des Commits verhindert.
+
+Dadurch wird die Codequalität bereits während der Entwicklung sichergestellt.
