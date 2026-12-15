@@ -155,3 +155,28 @@ docker compose down
 Die Daten von PostgreSQL und smtp4dev werden in persistenten Docker-Volumes gespeichert und bleiben nach dem Stoppen der Umgebung erhalten.
 
 Die Applikation verwendet aktuell noch die SQLite-Demo-Datenbank. Die Anbindung an PostgreSQL und smtp4dev erfolgt in separaten Arbeitsschritten.
+## Automatische Qualitätsprüfung mit Husky
+
+Husky wird bei der Einrichtung der Entwicklungsumgebung automatisch installiert:
+
+```bash
+npm run dev:setup
+```
+
+Vor jedem Git-Commit wird durch den Pre-Commit-Hook automatisch das Quality Gate ausgeführt.
+
+Dabei werden folgende Prüfungen durchgeführt:
+
+- ESLint zur Überprüfung der Codequalität
+- Prettier zur Überprüfung der Formatierung
+- Jest zur Ausführung der automatisierten Tests
+
+Schlägt eine dieser Prüfungen fehl, wird der Commit abgebrochen. Die Fehler müssen behoben werden, bevor der Commit erneut ausgeführt werden kann.
+
+Das Quality Gate kann auch manuell ausgeführt werden:
+
+```bash
+npm run quality
+```
+
+In der Produktionsumgebung und in der CI-Umgebung werden keine lokalen Git-Hooks installiert.
