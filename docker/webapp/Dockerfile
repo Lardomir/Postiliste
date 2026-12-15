@@ -9,7 +9,7 @@ COPY .husky/install.mjs .husky/install.mjs
 
 RUN npm ci --omit=dev
 
-COPY --chown=node:node server.js library.js chinook.db ./
+COPY --chown=node:node server.js library.js validation.js chinook.db ./
 COPY --chown=node:node views/ ./views/
 
 USER node
