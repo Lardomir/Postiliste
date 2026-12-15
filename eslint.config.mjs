@@ -8,19 +8,16 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ["**/*.js"],
+    files: ["**/*.js", "**/*.mjs"],
     languageOptions: {
       ecmaVersion: "latest",
-      sourceType: "commonjs",
       globals: globals.node,
     },
   },
   {
-    files: ["**/*.mjs"],
+    files: ["**/*.js"],
     languageOptions: {
-      ecmaVersion: "latest",
-      sourceType: "module",
-      globals: globals.nodeBuiltin,
+      sourceType: "commonjs",
     },
   },
   {

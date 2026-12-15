@@ -1,0 +1,59 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/webapp/Dockerfile
+    image: postiliste:latest
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-postiliste}:${POSTGRES_PASSWORD:-local-dev-password}@db:5432/${POSTGRES_DB:-postiliste}"
+      SMTP_HOST: smtp4dev
+      SMTP_PORT: "25"
+    depends_on:
+      db:
+        condition: service_healthy
+      smtp4dev:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-postiliste}
+      POSTGRES_USER: ${POSTGRES_USER:-postiliste}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  smtp4dev:
+    image: rnwood/smtp4dev:v3
+    ports:
+      - "127.0.0.1:${SMTP_WEB_PORT:-8025}:80"
+    environment:
+      ServerOptions__Urls: "http://*:80"
+      ServerOptions__HostName: smtp4dev
+    volumes:
+      - smtp4dev_data:/smtp4dev
+
+volumes:
+  postgres_data:
+  smtp4dev_data:
