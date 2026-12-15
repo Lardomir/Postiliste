@@ -1,41 +1,91 @@
-# Starter-Projekt für Modul 324
+# Poschtilischte – Modul 324
 
-Autor: [Alexander Schenkel](mailto:alexander.schenkel@bztf.ch), [BZT Frauenfeld](https://www.bztf.ch/)
+Autor des Starter-Projekts: [Alexander Schenkel](mailto:alexander.schenkel@bztf.ch), [BZT Frauenfeld](https://www.bztf.ch/)
 
-Diese [ExpressJS](https://expressjs.com)-Applikation dient als Starter-Projekt für das ICT-Modul 324, DevOps-Prozesse anwenden.
+Diese [ExpressJS](https://expressjs.com)-Applikation basiert auf dem Starter-Projekt für das ICT-Modul 324, DevOps-Prozesse anwenden. Das Projekt wird zu einer Web-Applikation zur Verwaltung von Einkaufslisten weiterentwickelt.
 
-Die Applikation stellt Folgendes zur Verfügung:
+Die Applikation stellt aktuell Folgendes zur Verfügung:
 
-- Eine NodeJS-Applikation mit dem [ExpressJS](https://expressjs.com) Framework
-- Eine einfache Mini-Applikation mit zwei URL-Routen:
-  - `/`: Die Index-Route
-  - `/json-demo`: Eine Route, die JSON-Daten liefert
-- Eine Demo-SQLite-Datenbank ([Chinook](https://www.sqlitetutorial.net/sqlite-sample-database/))
-- Ein Beispiel für die Datenbankanbindung mit ExpressJS und SQLite
+- Eine Node.js-Applikation mit dem ExpressJS-Framework und Nunjucks-Templates
+- Die Index-Route `/` und die JSON-Demo-Route `/json-demo`
+- Die Seite `/shopping-lists` zum Anzeigen und Erstellen von Einkaufslisten
+- Eine SQLite-Demo-Datenbank ([Chinook](https://www.sqlitetutorial.net/sqlite-sample-database/)) mit automatischer Initialisierung der Einkaufslisten-Tabelle
 - Wiederverwendbare Backend-Validierung für Einkaufslisten und Produkte
-- Automatisierte Unit-Tests mit Jest
+- Automatisierte Unit-Tests mit Jest und Integrationstests mit Supertest und SQLite
 - Automatisierte Codequalitätsprüfungen mit ESLint, Prettier und Husky
 - Eine containerisierte Produktionsumgebung mit Docker
+- Eine Jenkins-CI-Umgebung für automatisierte Qualitätsprüfungen
 
 ## Voraussetzungen
 
 - Node.js 24
 - npm
 - Git
+- Docker Desktop oder Docker Engine mit Docker Compose v2 (Unterstützung von `--wait`)
+- Laufende Docker-Umgebung
+- Internetzugang für den Repository-Checkout, npm-Abhängigkeiten und Docker-Images
 
-## Entwicklungsumgebung einrichten
+## Entwicklungsumgebung einrichten (K6)
 
-Nach dem Klonen des Repositorys folgenden Befehl ausführen:
+Repository klonen und in das Projektverzeichnis wechseln:
+
+```bash
+git clone https://github.com/Lardomir/Postiliste.git
+cd Postiliste
+```
+
+Anschliessend die vollständige Entwicklungsumgebung mit einem Kommando einrichten:
 
 ```bash
 npm run dev:setup
 ```
 
-Dieser Befehl installiert die Abhängigkeiten anhand der `package-lock.json`, richtet Husky ein und führt alle Qualitätsprüfungen aus.
+Dieses Kommando führt folgende Schritte automatisch aus:
 
-## Applikation starten
+1. Installation aller npm-Abhängigkeiten anhand der `package-lock.json` mittels `npm ci`.
+2. Einrichtung der Git-Hooks mit Husky über das npm-Prepare-Script.
+3. Ausführung der Qualitätsprüfungen mit ESLint, Prettier und Jest (inklusive Integrationstests).
+4. Erstellung der benötigten Docker-Images für die Applikation und Jenkins sowie Bezug der weiteren Images.
+5. Start der Docker-Container für Postiliste, PostgreSQL, smtp4dev und Jenkins.
+6. Automatische Konfiguration der Jenkins-CI-Umgebung mittels Jenkins Configuration as Code.
+7. Warten auf die definierten Healthchecks beziehungsweise auf den laufenden Zustand der Container.
+
+Schlägt einer der Schritte fehl, wird das Setup mit einem Fehler beendet. Nach der Fehlerbehebung kann das Kommando erneut ausgeführt werden.
+
+Eine manuelle Installation der Projektabhängigkeiten, Erstellung der Images oder Einrichtung des Jenkins-Jobs ist nicht erforderlich. Auf einer neuen Jenkins-Instanz muss gegebenenfalls einmalig ein Build gestartet werden, damit die im Jenkinsfile definierte SCM-Polling-Konfiguration registriert wird.
+
+### Verfügbare Dienste
+
+| Dienst         | Adresse                               |
+| -------------- | ------------------------------------- |
+| Postiliste     | http://localhost:3000                 |
+| Einkaufslisten | http://localhost:3000/shopping-lists  |
+| smtp4dev       | http://localhost:8025                 |
+| Jenkins        | http://localhost:8080                 |
+| PostgreSQL     | `db:5432` (intern im Docker-Netzwerk) |
+
+Die Adressen beziehen sich auf die Standardkonfiguration. Die Ports können über eine lokale `.env`-Datei angepasst werden.
+
+Status überprüfen:
 
 ```bash
+docker compose ps
+```
+
+Entwicklungsumgebung stoppen:
+
+```bash
+npm run docker:down
+```
+
+Die persistenten Docker-Volumes bleiben dabei erhalten.
+
+## Applikation lokal starten
+
+Alternativ kann die Applikation ausserhalb von Docker gestartet werden. Dazu müssen die npm-Abhängigkeiten installiert sein. Falls die Docker-Applikation bereits auf Port 3000 läuft, muss diese zuerst gestoppt oder der veröffentlichte Docker-Port geändert werden.
+
+```bash
+npm ci
 npm start
 ```
 
@@ -49,17 +99,22 @@ npm run serve
 
 ## Verfügbare npm-Kommandos
 
-| Kommando                 | Beschreibung                                             | Verwendung                    |
-| ------------------------ | -------------------------------------------------------- | ----------------------------- |
-| `npm start`              | Startet die Applikation.                                 | Normaler Betrieb              |
-| `npm run serve`          | Startet die Applikation mit Nodemon.                     | Entwicklung                   |
-| `npm test`               | Führt alle Jest-Tests aus.                               | Nach Code-Änderungen          |
-| `npm test -- --coverage` | Führt alle Tests aus und erstellt einen Coverage-Report. | Überprüfung der Testabdeckung |
-| `npm run lint`           | Prüft den Code mit ESLint.                               | Nach Code-Änderungen          |
-| `npm run format`         | Formatiert den Code mit Prettier.                        | Vor einem Commit              |
-| `npm run format:check`   | Prüft die Formatierung.                                  | Vor einem Commit              |
-| `npm run quality`        | Führt Linting, Formatierungsprüfung und Tests aus.       | Vor einem Commit oder Merge   |
-| `npm run dev:setup`      | Installiert Abhängigkeiten und prüft das Projekt.        | Nach dem Klonen               |
+| Kommando                 | Beschreibung                                                                     | Verwendung                                         |
+| ------------------------ | -------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `npm ci`                 | Installiert die Abhängigkeiten anhand der Lock-Datei und richtet Husky ein.      | Nach dem Klonen oder bei geänderten Abhängigkeiten |
+| `npm start`              | Startet die Applikation lokal.                                                   | Lokaler Betrieb                                    |
+| `npm run serve`          | Startet die Applikation mit Nodemon.                                             | Entwicklung                                        |
+| `npm test`               | Führt alle Jest-Tests aus.                                                       | Nach Code-Änderungen                               |
+| `npm test -- --coverage` | Führt alle Tests aus und erstellt einen Coverage-Report.                         | Überprüfung der Testabdeckung                      |
+| `npm run lint`           | Prüft den Code mit ESLint.                                                       | Nach Code-Änderungen                               |
+| `npm run format`         | Formatiert den Code mit Prettier.                                                | Vor einem Commit                                   |
+| `npm run format:check`   | Prüft die Formatierung.                                                          | Vor einem Commit                                   |
+| `npm run quality`        | Führt Linting, Formatierungsprüfung und Tests aus.                               | Vor einem Commit oder Merge                        |
+| `npm run docker:up`      | Erstellt Docker-Images, startet die Container und wartet auf deren Bereitschaft. | Umgebung starten oder aktualisieren                |
+| `npm run docker:down`    | Stoppt und entfernt die Compose-Container.                                       | Umgebung stoppen                                   |
+| `npm run docker:logs`    | Zeigt die Container-Logs fortlaufend an.                                         | Fehleranalyse                                      |
+| `npm run dev:setup`      | Richtet die gesamte Entwicklungs- und CI-Umgebung ein.                           | Nach dem Klonen                                    |
+| `npm run prepare`        | Richtet Husky ein, sofern die Umgebung lokale Git-Hooks benötigt.                | Automatisch bei `npm ci` oder `npm install`        |
 
 ## Quality Gate
 
@@ -73,7 +128,7 @@ Das Quality Gate führt die folgenden Prüfungen aus:
 2. Prettier-Formatierungsprüfung
 3. Jest-Tests
 
-Schlägt eine Prüfung fehl, wird das Quality Gate mit einem Fehler beendet.
+Schlägt eine Prüfung fehl, wird das Quality Gate mit einem Fehler beendet. Durch die Verknüpfung der Kommandos mit `&&` werden die nachfolgenden Prüfungen in diesem Fall nicht ausgeführt.
 
 ## Linting und Formatierung
 
@@ -117,9 +172,9 @@ Die Testdateien befinden sich im Verzeichnis `tests/`.
 npm test
 ```
 
-Dieser Befehl führt alle Jest-Tests aus und zeigt an, welche Tests erfolgreich waren und welche fehlgeschlagen sind.
+Dieser Befehl führt alle Jest-Tests (Unit- und Integrationstests) aus und zeigt an, welche Tests erfolgreich waren und welche fehlgeschlagen sind.
 
-Die Tests werden ebenfalls automatisch als Bestandteil des Quality Gates und des Husky Pre-Commit-Hooks ausgeführt.
+Die Tests werden ebenfalls automatisch als Bestandteil des Quality Gates, des Husky Pre-Commit-Hooks und der Jenkins-Pipeline ausgeführt.
 
 ### Backend-Validierung
 
@@ -142,7 +197,7 @@ Für die Validierung gelten folgende Regeln:
 - Leerzeichen am Anfang und Ende einer Eingabe werden entfernt.
 - Ungültige Eingaben führen zu einer verständlichen Fehlermeldung.
 
-Die Validierungsfunktionen können unabhängig von Express und der Datenbank getestet werden. Die Anbindung an die entsprechenden Express-Routen erfolgt im Rahmen der weiteren Backend-Entwicklung.
+Die Validierungsfunktionen können unabhängig von Express und der Datenbank getestet werden. Die Validierung von Einkaufslisten wird bereits in der POST-Route `/shopping-lists` verwendet. Die Produkt-Validierung steht für die weitere Backend-Entwicklung zur Verfügung.
 
 ### Aufbau der Unit-Tests
 
@@ -237,25 +292,40 @@ Nach der Ausführung der Tests mit Coverage kann der generierte HTML-Report unte
 coverage/lcov-report/index.html
 ```
 
-### Integrationstests (geplant)
+### Integrationstests
 
 Im Gegensatz zu Unit-Tests überprüfen Integrationstests das Zusammenspiel mehrerer Komponenten der Applikation.
 
-Für die Einkaufslisten-Applikation ist ein Integrationstest mit einer echten Test-Datenbank vorgesehen.
+Die Datei `tests/shopping-lists.integration.test.js` enthält Integrationstests für Einkaufslisten mit Jest, Supertest und einer echten SQLite-Testdatenbank. Der Datenbankzugriff wird nicht gemockt.
 
-Dabei soll folgender Ablauf überprüft werden:
+Der konstruktive Integrationstest überprüft folgenden Ablauf:
 
-1. Formulardaten werden mittels HTTP-Anfrage an das Express-Backend gesendet.
-2. Das Backend validiert die Eingabedaten.
-3. Die Daten werden in einer echten Test-Datenbank gespeichert.
-4. Der Integrationstest überprüft die gespeicherten Daten direkt in der Datenbank.
-5. Die erzeugten Testdaten werden nach dem Test entfernt.
+1. Formulardaten werden mittels HTTP-POST-Anfrage an `/shopping-lists` gesendet.
+2. Das Express-Backend validiert die Eingabedaten.
+3. Die Daten werden in einer echten SQLite-Testdatenbank gespeichert.
+4. Der Test überprüft die Weiterleitung und die gespeicherten Daten direkt mittels SQL-Abfrage.
+5. Eine HTTP-GET-Anfrage überprüft, ob die gespeicherte Einkaufsliste im Frontend angezeigt wird.
 
-Der Datenbankzugriff wird dabei nicht gemockt.
+Der destruktive Integrationstest sendet eine Einkaufsliste mit einem leeren Titel und überprüft, ob die Anfrage mit HTTP-Status 400 abgelehnt wird und keine Daten in der Testdatenbank gespeichert werden.
 
-Eine separate Test-Datenbank stellt sicher, dass produktive Daten nicht durch automatisierte Tests verändert werden.
+### Test-Datenbank einrichten
 
-Das konkrete Vorgehen zur Einrichtung, Initialisierung und Bereinigung der Test-Datenbank wird nach der Implementierung der Integrationstests in diesem Abschnitt dokumentiert.
+Die Test-Datenbank wird automatisch durch die Integrationstests eingerichtet. Es ist weder eine manuelle Datenbankinstallation noch ein laufender PostgreSQL-Container erforderlich.
+
+- Vor jedem Test erstellt `beforeEach` eine neue SQLite-Datenbank mit `new sqlite3.Database(":memory:")`.
+- `initializeDatabase(db)` erstellt das benötigte Datenbankschema.
+- `createApp(db)` verbindet die Express-Applikation mit der Test-Datenbank.
+- Nach jedem Test schliesst `afterEach` die Datenbank. Die In-Memory-Daten gehen dabei verloren.
+
+Damit sind die Tests voneinander isoliert und verändern keine Daten in `chinook.db` oder PostgreSQL.
+
+Nach der Installation der npm-Abhängigkeiten können alle Tests oder gezielt die Integrationstests ausgeführt werden:
+
+```bash
+npm ci
+npm test
+npm test -- --runTestsByPath tests/shopping-lists.integration.test.js
+```
 
 ## Docker-Produktionsumgebung
 
@@ -272,12 +342,12 @@ docker build -t postiliste:latest -f docker/webapp/Dockerfile .
 ### Container starten
 
 ```bash
-docker run -d --name postiliste -p 3000:3000 postiliste:latest
+docker run -d --name postiliste -p 127.0.0.1:3000:3000 postiliste:latest
 ```
 
-Die Applikation ist unter http://localhost:3000 erreichbar.
+Die Applikation ist unter http://localhost:3000 erreichbar. Falls der Compose-App-Container bereits läuft, muss der Port zuerst freigegeben werden.
 
-Das Docker-Image enthält den Applikationscode und sämtliche benötigten Produktionsabhängigkeiten. Der Container benötigt keine Bind-Mounts und wird mit dem Benutzer `node` statt `root` ausgeführt.
+Das Docker-Image enthält den Applikationscode und sämtliche benötigten Produktionsabhängigkeiten. Der Container benötigt keine Bind-Mounts für den Applikationscode und wird mit dem Benutzer `node` statt `root` ausgeführt.
 
 ### Logs anzeigen
 
@@ -292,23 +362,30 @@ docker stop postiliste
 docker rm postiliste
 ```
 
-Die aktuelle Demo-Datenbank befindet sich im Image. Eine persistente PostgreSQL-Datenbank wird in einem späteren Arbeitsschritt eingerichtet.
+Die aktuelle SQLite-Datenbank `chinook.db` befindet sich im Image. Änderungen an dieser Datenbank sind ohne ein zusätzliches Volume nicht über das Entfernen und Neuerstellen des Applikationscontainers hinaus persistent. Die Anbindung an die persistente PostgreSQL-Datenbank ist ein späterer Arbeitsschritt.
 
 ## Docker-Compose-Umgebung
 
-Die Entwicklungsumgebung besteht aus drei Docker-Containern:
+Die Entwicklungsumgebung besteht aus vier Docker-Containern:
 
 - Postiliste: Node.js- und Express-Applikation
 - PostgreSQL: Relationale Datenbank
 - smtp4dev: Lokaler SMTP-Server zum Testen von E-Mails
+- Jenkins: Continuous-Integration-Server
 
 ### Umgebung starten
+
+```bash
+npm run docker:up
+```
+
+Das npm-Kommando führt intern folgenden Befehl aus:
 
 ```bash
 docker compose up -d --build --wait
 ```
 
-Dabei wird das Applikations-Image erstellt und alle benötigten Container werden gestartet.
+Dabei werden die benötigten Images erstellt oder bezogen und alle Container gestartet. Die Applikation wartet beim Start auf die Bereitschaft von PostgreSQL. Für die Applikation, PostgreSQL und Jenkins sind Healthchecks definiert. Bei smtp4dev wird auf den laufenden Zustand des Containers gewartet.
 
 ### Verfügbare Dienste
 
@@ -316,38 +393,116 @@ Dabei wird das Applikations-Image erstellt und alle benötigten Container werden
 | ---------- | --------------------- |
 | Postiliste | http://localhost:3000 |
 | smtp4dev   | http://localhost:8025 |
-| PostgreSQL | db:5432 (intern)      |
+| Jenkins    | http://localhost:8080 |
+| PostgreSQL | `db:5432` (intern)    |
 
 ### Konfiguration
 
 Die Konfiguration erfolgt über Umgebungsvariablen. Eine Vorlage befindet sich in `.env.example`. Optional kann eine lokale `.env`-Datei erstellt werden, um die Standardwerte zu überschreiben.
 
-Die Standardpasswörter sind ausschliesslich für die lokale Entwicklungsumgebung vorgesehen.
+| Variable                 | Standardwert         | Zweck                                       |
+| ------------------------ | -------------------- | ------------------------------------------- |
+| `APP_PORT`               | `3000`               | Veröffentlichter Port der Applikation       |
+| `POSTGRES_DB`            | `postiliste`         | Name der PostgreSQL-Datenbank               |
+| `POSTGRES_USER`          | `postiliste`         | PostgreSQL-Benutzer                         |
+| `POSTGRES_PASSWORD`      | Siehe `.env.example` | Passwort für PostgreSQL                     |
+| `SMTP_WEB_PORT`          | `8025`               | Port der smtp4dev-Weboberfläche             |
+| `JENKINS_PORT`           | `8080`               | Port der Jenkins-Weboberfläche              |
+| `JENKINS_ADMIN_PASSWORD` | Siehe `.env.example` | Passwort des lokalen Jenkins-Administrators |
+
+Die Standardwerte erlauben einen Start ohne manuelles Erstellen einer `.env`-Datei. Die Standardpasswörter sind ausschliesslich für die lokale Entwicklungsumgebung vorgesehen. Eigene Passwörter sollen in der lokalen `.env`-Datei hinterlegt werden, welche durch `.gitignore` vom Repository ausgeschlossen ist.
+
+Bei einem bereits initialisierten PostgreSQL-Volume ändert eine Anpassung von `POSTGRES_PASSWORD` nicht automatisch das bestehende Datenbankpasswort.
+
+Postiliste, smtp4dev und Jenkins sind standardmässig nur über localhost erreichbar. PostgreSQL ist nicht direkt auf dem Host veröffentlicht.
+
+### Persistente Volumes
+
+| Volume          | Verwendung                                     |
+| --------------- | ---------------------------------------------- |
+| `postgres_data` | PostgreSQL-Datenbankdaten                      |
+| `smtp4dev_data` | smtp4dev-Daten                                 |
+| `jenkins_data`  | Jenkins-Konfiguration, Jobs und Build-Historie |
+
+Die Volumes bleiben nach `docker compose down` erhalten. Der Befehl `docker compose down -v` entfernt diese Volumes und löscht die darin gespeicherten Daten.
 
 ### Status und Logs anzeigen
 
 ```bash
 docker compose ps
-docker compose logs -f
+npm run docker:logs
+```
+
+Logs eines bestimmten Dienstes können beispielsweise so angezeigt werden:
+
+```bash
+docker compose logs jenkins
+docker compose logs app
 ```
 
 ### Umgebung stoppen
 
 ```bash
-docker compose down
+npm run docker:down
 ```
 
-Die Daten von PostgreSQL und smtp4dev werden in persistenten Docker-Volumes gespeichert und bleiben nach dem Stoppen der Umgebung erhalten.
+Die Applikation verwendet aktuell noch SQLite. PostgreSQL und smtp4dev stehen bereits als Dienste bereit, werden aber noch nicht durch die Applikation verwendet. Die entsprechenden Anbindungen erfolgen in separaten Arbeitsschritten.
 
-Die Applikation verwendet aktuell noch die SQLite-Demo-Datenbank. Die Anbindung an PostgreSQL und smtp4dev erfolgt in separaten Arbeitsschritten.
+## Continuous Integration mit Jenkins (K8)
+
+Jenkins überprüft automatisch die Qualität des Quellcodes. Die CI-Umgebung wird zusammen mit den übrigen Docker-Diensten durch `npm run dev:setup` oder `npm run docker:up` erstellt und gestartet.
+
+### Jenkins einrichten und öffnen
+
+Die Konfiguration ist Teil des Git-Repositorys:
+
+- `docker/jenkins/Dockerfile`: Erstellt das Jenkins-Image inklusive Node.js, npm und benötigten Plugins.
+- `docker/jenkins/jenkins.yaml`: Konfiguriert Jenkins mittels Jenkins Configuration as Code und erstellt den Job `Postiliste-CI`.
+- `Jenkinsfile`: Definiert die Pipeline und ihre Stages.
+
+Jenkins ist unter http://localhost:8080 erreichbar. Der Benutzername lautet `admin`. Das Standardpasswort ist in `.env.example` dokumentiert und kann über `JENKINS_ADMIN_PASSWORD` angepasst werden.
+
+Der Job `Postiliste-CI` wird automatisch eingerichtet und verwendet standardmässig den Branch `main`. Auf einer neuen Jenkins-Instanz den Job öffnen und gegebenenfalls einmalig **Build Now** wählen, um die Pipeline zu initialisieren.
+
+### Automatischer Pipeline-Start
+
+Im `Jenkinsfile` ist folgender Trigger definiert:
+
+```groovy
+triggers {
+    pollSCM('H/5 * * * *')
+}
+```
+
+Jenkins prüft das GitHub-Repository ungefähr alle fünf Minuten auf Änderungen am konfigurierten Branch. Werden neue Änderungen erkannt, wird ein Build gestartet. Ohne Änderungen findet kein neuer Build statt.
+
+Ein lokaler Commit allein löst keinen Jenkins-Build aus. Änderungen müssen zuerst in den überwachten Remote-Branch gelangen, beispielsweise durch einen Push oder Merge nach `main`. Ein Build kann ausserdem jederzeit manuell ausgelöst werden, sofern Jenkins läuft.
+
+### Pipeline-Stages
+
+| Stage                | Beschreibung                                                               |
+| -------------------- | -------------------------------------------------------------------------- |
+| Checkout             | Bereinigt den Workspace und lädt den Quellcode aus GitHub.                 |
+| Install dependencies | Überprüft Node.js und npm und installiert die Abhängigkeiten mit `npm ci`. |
+| Quality Gate         | Führt `npm run quality` aus (ESLint, Prettier und Jest).                   |
+
+Schlägt ein Kommando fehl, wird die Pipeline mit dem Status `FAILURE` beendet. Sind alle Prüfungen erfolgreich, erhält die Pipeline den Status `SUCCESS`.
+
+Die Ergebnisse und die vollständige Konsolenausgabe sind im jeweiligen Jenkins-Build einsehbar.
+
+In der CI-Umgebung werden die lokalen Git-Hooks mittels `CI=true` und `HUSKY=0` deaktiviert. Jenkins führt die Qualitätsprüfungen selbst aus.
+
+Der öffentliche GitHub-Checkout benötigt aktuell keinen Access Token. Die Einrichtung eines GitHub-Credentials für authentifizierte Checkouts sowie die Ausführung der Tests in einem durch Jenkins gebauten Applikations-Image sind noch separate Arbeitsschritte.
 
 ## Automatische Qualitätsprüfung mit Husky
 
 Husky wird bei der Einrichtung der Entwicklungsumgebung automatisch installiert:
 
 ```bash
-npm run dev:setup
+npm ci
 ```
+
+Dies geschieht ebenfalls automatisch als Teil von `npm run dev:setup`.
 
 Vor jedem normalen Git-Commit wird durch den Pre-Commit-Hook automatisch das Quality Gate ausgeführt.
 
