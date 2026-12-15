@@ -44,6 +44,27 @@ services:
       retries: 10
       start_period: 10s
 
+  jenkins:
+    build:
+      context: ./docker/jenkins
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:${JENKINS_PORT:-8080}:8080"
+    environment:
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:-local-jenkins-dev-password}
+    volumes:
+      - jenkins_data:/var/jenkins_home
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://localhost:8080/login
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
   smtp4dev:
     image: rnwood/smtp4dev:v3
     ports:
@@ -57,3 +78,4 @@ services:
 volumes:
   postgres_data:
   smtp4dev_data:
+  jenkins_data:

@@ -155,6 +155,7 @@ docker compose down
 Die Daten von PostgreSQL und smtp4dev werden in persistenten Docker-Volumes gespeichert und bleiben nach dem Stoppen der Umgebung erhalten.
 
 Die Applikation verwendet aktuell noch die SQLite-Demo-Datenbank. Die Anbindung an PostgreSQL und smtp4dev erfolgt in separaten Arbeitsschritten.
+
 ## Automatische Qualitätsprüfung mit Husky
 
 Husky wird bei der Einrichtung der Entwicklungsumgebung automatisch installiert:
