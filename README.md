@@ -533,3 +533,29 @@ npm run quality
 Sind alle Prüfungen erfolgreich, wird der Commit erstellt. Schlägt eine Prüfung fehl, wird die Erstellung des Commits verhindert.
 
 Dadurch wird die Codequalität bereits während der Entwicklung sichergestellt.
+
+## Automatische Datenbank-Migrationen
+
+Die PostgreSQL-Datenbank wird beim Start der Applikation automatisch initialisiert und aktualisiert, sofern die Umgebungsvariable `DATABASE_URL` gesetzt ist.
+
+Die SQL-Migrationen befinden sich im Verzeichnis `db/migrations/`. Die Dateien werden anhand ihrer fortlaufenden Nummerierung in der vorgesehenen Reihenfolge ausgeführt.
+
+Die Tabelle `schema_migrations` speichert alle bereits erfolgreich ausgeführten Migrationen. Dadurch werden bestehende Migrationen nicht erneut ausgeführt.
+
+Neue Migrationen werden innerhalb einer Datenbanktransaktion ausgeführt. Schlägt eine Migration fehl, werden die Änderungen zurückgesetzt und der Start der Applikation wird abgebrochen.
+
+### Migrationen manuell ausführen
+
+Innerhalb der Docker-Compose-Umgebung:
+
+```bash
+docker compose run --rm app npm run db:migrate
+```
+
+### Neue Migration erstellen
+
+Für Änderungen am Datenbankschema wird eine neue SQL-Datei mit der nächsten fortlaufenden Nummer erstellt. Bereits ausgeführte Migrationen dürfen nicht nachträglich verändert werden.
+
+Bestehende Daten bleiben bei kompatiblen Schema-Erweiterungen erhalten.
+
+Die Einkaufslisten-Funktionen verwenden aktuell noch SQLite. Die vollständige Anbindung dieser Funktionen an PostgreSQL erfolgt in einem separaten Arbeitsschritt.
