@@ -1,4 +1,5 @@
 FROM node:24-bookworm AS node-runtime
+FROM docker:cli AS docker-runtime
 
 FROM jenkins/jenkins:lts-jdk21
 
@@ -13,6 +14,9 @@ RUN apt-get update && apt-get install -y \
 
 COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
 COPY --from=node-runtime /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+
+COPY --from=docker-runtime /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker-runtime /usr/local/libexec/docker/cli-plugins/ /usr/local/libexec/docker/cli-plugins/
 
 RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
