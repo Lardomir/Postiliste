@@ -559,3 +559,44 @@ Für Änderungen am Datenbankschema wird eine neue SQL-Datei mit der nächsten f
 Bestehende Daten bleiben bei kompatiblen Schema-Erweiterungen erhalten.
 
 Die Einkaufslisten-Funktionen verwenden aktuell noch SQLite. Die vollständige Anbindung dieser Funktionen an PostgreSQL erfolgt in einem separaten Arbeitsschritt.
+
+## PostgreSQL-Datenbank und Datenpersistenz
+
+Innerhalb der Docker-Compose-Umgebung verwendet die Applikation PostgreSQL zur Speicherung der Einkaufslisten.
+
+Die Verbindung wird über die Umgebungsvariable `DATABASE_URL` konfiguriert. Der PostgreSQL-Dienst läuft in einem separaten Container und verwendet das persistente Docker-Volume `postgres_data`.
+
+Beim Start der Applikation werden ausstehende Datenbank-Migrationen automatisch ausgeführt. Anschliessend wird ein PostgreSQL Connection Pool eingerichtet.
+
+### Datenpersistenz
+
+Die Einkaufslisten bleiben auch nach dem Entfernen und Neuerstellen der Docker-Container erhalten.
+
+Die Umgebung kann mit folgenden Kommandos neu erstellt werden:
+
+```bash
+docker compose down
+docker compose up -d --wait
+```
+
+Die Daten können direkt in PostgreSQL überprüft werden:
+
+```bash
+docker compose exec db psql -U postiliste -d postiliste
+```
+
+Innerhalb von PostgreSQL können die gespeicherten Einkaufslisten abgefragt werden:
+
+```sql
+SELECT * FROM shopping_lists;
+```
+
+Das Kommando `docker compose down -v` löscht zusätzlich die persistenten Volumes und somit auch die gespeicherten Daten.
+
+### Lokale Entwicklung und Tests
+
+Ohne konfigurierte `DATABASE_URL` verwendet die Applikation weiterhin SQLite für die lokale Entwicklung.
+
+Die bestehenden Integrationstests verwenden eine isolierte SQLite-In-Memory-Datenbank. Dadurch werden keine produktiven PostgreSQL-Daten durch die automatisierten Tests verändert.
+
+Die ursprünglichen Chinook-Demo-Routen verwenden weiterhin SQLite.
