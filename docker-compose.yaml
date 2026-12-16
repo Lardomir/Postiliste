@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: docker/webapp/Dockerfile
-    image: postiliste:latest
+    image: ${APP_IMAGE:-postiliste:latest}
     ports:
       - "127.0.0.1:${APP_PORT:-3000}:3000"
     environment:
@@ -52,6 +52,14 @@ services:
       - "127.0.0.1:${JENKINS_PORT:-8080}:8080"
     environment:
       JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:-local-jenkins-dev-password}
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME}
+      APP_PORT: ${APP_PORT:-3000}
+      POSTGRES_DB: ${POSTGRES_DB:-postiliste}
+      POSTGRES_USER: ${POSTGRES_USER:-postiliste}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-password}
+      SMTP_WEB_PORT: ${SMTP_WEB_PORT:-8025}
+      JENKINS_PORT: ${JENKINS_PORT:-8080}
+      DOCKER_SOCKET_GID: ${DOCKER_SOCKET_GID:-0}
     volumes:
       - jenkins_data:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
