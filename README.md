@@ -25,7 +25,7 @@ Die Applikation stellt aktuell Folgendes zur Verfügung:
 - Laufende Docker-Umgebung
 - Internetzugang für den Repository-Checkout, npm-Abhängigkeiten und Docker-Images
 
-## Entwicklungsumgebung einrichten (K6)
+## Entwicklungsumgebung einrichten
 
 Repository klonen und in das Projektverzeichnis wechseln:
 
