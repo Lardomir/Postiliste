@@ -600,3 +600,46 @@ Ohne konfigurierte `DATABASE_URL` verwendet die Applikation weiterhin SQLite fü
 Die bestehenden Integrationstests verwenden eine isolierte SQLite-In-Memory-Datenbank. Dadurch werden keine produktiven PostgreSQL-Daten durch die automatisierten Tests verändert.
 
 Die ursprünglichen Chinook-Demo-Routen verwenden weiterhin SQLite.
+
+## Continuous Deployment mit Jenkins (K9)
+
+Die Jenkins-Pipeline überprüft, erstellt und deployt die Applikation automatisiert.
+
+Nach einem erfolgreichen Checkout werden sämtliche Qualitätsprüfungen, Unit-Tests und Integrationstests ausgeführt. Anschliessend erstellt Jenkins ein versioniertes Docker-Produktionsimage sowie ein separates Test-Image.
+
+### Automatisches Deployment
+
+Ein Deployment erfolgt ausschliesslich für den Branch `main` und nur dann, wenn alle vorhergehenden Pipeline-Stages erfolgreich abgeschlossen wurden.
+
+Das Produktionsimage erhält einen eindeutigen Tag nach folgendem Schema:
+
+`postiliste:ci-<BUILD_NUMBER>`
+
+Die bestehende Applikation wird mittels Docker Compose durch die neue Version ersetzt. PostgreSQL und smtp4dev werden bei Bedarf gestartet. Der Jenkins-Container wird während des Deployments nicht ersetzt.
+
+Beim Start der Applikation werden ausstehende Datenbank-Migrationen automatisch ausgeführt.
+
+### Deployment-Verifikation
+
+Nach dem Deployment überprüft Jenkins:
+
+- Den Zustand der Docker-Container.
+- Die Version des gestarteten Applikationsimages.
+- Die Erreichbarkeit der Einkaufslisten-Seite.
+- Den erfolgreichen Abschluss des Healthchecks.
+
+Schlägt eine Prüfung fehl, wird die Pipeline mit dem Status `FAILURE` beendet.
+
+### Datenpersistenz
+
+Die PostgreSQL-Daten werden im Docker-Volume `postgres_data` gespeichert. Beim Ersetzen des Applikationscontainers bleiben bestehende Einkaufslisten und Datenbankdaten erhalten.
+
+### Konfiguration
+
+Die Konfiguration erfolgt über Umgebungsvariablen. Die Datei `.env.example` enthält eine Vorlage für die lokale Konfiguration.
+
+Über `APP_IMAGE` kann das zu verwendende Applikationsimage ausgewählt werden. Jenkins übernimmt den Namen des bestehenden Docker-Compose-Projekts sowie dessen relevante Konfigurationsvariablen.
+
+Passwörter und Zugangsdaten dürfen nicht im Git-Repository gespeichert werden.
+
+Der Jenkins-Container besitzt Zugriff auf den Docker-Socket, damit Images und Container erstellt und verwaltet werden können. Diese Konfiguration ist ausschliesslich für eine vertrauenswürdige lokale Entwicklungs- und CI-Umgebung vorgesehen.
