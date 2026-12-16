@@ -4,6 +4,7 @@ const sqlite_pkg = require("sqlite3");
 const { encodeHTML } = require("./library.js");
 const { validateShoppingList } = require("./validation.js");
 const { migrateDatabase } = require("./db/migrate.js");
+const { Pool } = require("pg");
 
 const sqlite3 = sqlite_pkg.verbose();
 
@@ -28,7 +29,7 @@ function initializeDatabase(db) {
 }
 
 // Create the Express application
-function createApp(db) {
+function createApp(db, pool = null) {
   const app = express();
 
   app.use(express.urlencoded({ extended: false }));
@@ -63,7 +64,20 @@ function createApp(db) {
   });
 
   // Display shopping lists
-  app.get("/shopping-lists", (req, res) => {
+  app.get("/shopping-lists", async (req, res) => {
+    if (pool) {
+      try {
+        const result = await pool.query("SELECT * FROM shopping_lists ORDER BY id DESC");
+
+        return res.render("shopping-lists.html", {
+          lists: result.rows,
+        });
+      } catch (err) {
+        console.error("PostgreSQL query failed:", err.message);
+        return res.status(500).send("Einkaufslisten konnten nicht geladen werden.");
+      }
+    }
+
     db.all("SELECT * FROM shopping_lists ORDER BY id DESC", (err, rows) => {
       if (err) {
         return res.status(500).send("Einkaufslisten konnten nicht geladen werden.");
@@ -76,7 +90,7 @@ function createApp(db) {
   });
 
   // Create shopping list
-  app.post("/shopping-lists", (req, res) => {
+  app.post("/shopping-lists", async (req, res) => {
     let list;
 
     try {
@@ -86,6 +100,20 @@ function createApp(db) {
         error: err.message,
         lists: [],
       });
+    }
+
+    if (pool) {
+      try {
+        await pool.query("INSERT INTO shopping_lists (title, description) VALUES ($1, $2)", [
+          list.title,
+          list.description,
+        ]);
+
+        return res.redirect("/shopping-lists");
+      } catch (err) {
+        console.error("PostgreSQL query failed:", err.message);
+        return res.status(500).send("Einkaufsliste konnte nicht gespeichert werden.");
+      }
     }
 
     db.run(
@@ -107,9 +135,33 @@ function createApp(db) {
 async function prepareDatabase(db) {
   if (process.env.DATABASE_URL) {
     await migrateDatabase();
+
+    const pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      connectionTimeoutMillis: 10000,
+    });
+
+    pool.on("error", (err) => {
+      console.error("PostgreSQL connection error:", err.message);
+    });
+
+    try {
+      await pool.query("SELECT 1");
+    } catch (err) {
+      await pool.end();
+      throw err;
+    }
+
+    console.log("Connected to PostgreSQL.");
+
+    return pool;
   }
 
   await initializeDatabase(db);
+
+  console.log("Using local SQLite database.");
+
+  return null;
 }
 
 // Start the server only when executed directly
@@ -122,8 +174,8 @@ if (require.main === module) {
   });
 
   prepareDatabase(db)
-    .then(() => {
-      const app = createApp(db);
+    .then((pool) => {
+      const app = createApp(db, pool);
 
       app.listen(port, () => {
         console.log(`Encode HTML: ${encodeHTML(["<script>alert('fooo')</script>"])}`);
