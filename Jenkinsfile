@@ -37,11 +37,39 @@ pipeline {
                 sh 'npm run quality'
             }
         }
+
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    docker build \
+                        --target runtime \
+                        -t postiliste:ci-${BUILD_NUMBER} \
+                        -f docker/webapp/Dockerfile .
+                '''
+            }
+        }
+
+        stage('Build Test Image') {
+            steps {
+                sh '''
+                    docker build \
+                        --target test \
+                        -t postiliste:test-${BUILD_NUMBER} \
+                        -f docker/webapp/Dockerfile .
+                '''
+            }
+        }
+
+        stage('Container Tests') {
+            steps {
+                sh 'docker run --rm postiliste:test-${BUILD_NUMBER}'
+            }
+        }
     }
 
     post {
         success {
-            echo 'All quality checks passed successfully.'
+            echo 'All quality checks and container tests passed.'
         }
 
         failure {
