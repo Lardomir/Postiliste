@@ -15,13 +15,15 @@
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f",
     "dev:setup": "npm ci && npm run quality && npm run docker:up",
-    "prepare": "node .husky/install.mjs"
+    "prepare": "node .husky/install.mjs",
+    "db:migrate": "node db/migrate.js"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
     "express": "^5.2.1",
     "nunjucks": "^3.2.4",
+    "pg": "^8.23.1",
     "sqlite3": "^6.0.1"
   },
   "devDependencies": {

@@ -3,6 +3,7 @@ const nunjucks = require("nunjucks");
 const sqlite_pkg = require("sqlite3");
 const { encodeHTML } = require("./library.js");
 const { validateShoppingList } = require("./validation.js");
+const { migrateDatabase } = require("./db/migrate.js");
 
 const sqlite3 = sqlite_pkg.verbose();
 
@@ -103,6 +104,14 @@ function createApp(db) {
   return app;
 }
 
+async function prepareDatabase(db) {
+  if (process.env.DATABASE_URL) {
+    await migrateDatabase();
+  }
+
+  await initializeDatabase(db);
+}
+
 // Start the server only when executed directly
 if (require.main === module) {
   const port = 3000;
@@ -112,7 +121,7 @@ if (require.main === module) {
     console.log(`DEBUG SQL: ${sql}`);
   });
 
-  initializeDatabase(db)
+  prepareDatabase(db)
     .then(() => {
       const app = createApp(db);
 
